@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0d12">
+  <title>Tournaments | Arena</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #0b0d12;
+      --surface: #12151d;
+      --surface-raised: #181c26;
+      --line: #252a36;
+      --text: #f4f6fb;
+      --muted: #9299aa;
+      --green: #64e69a;
+      --blue: #426cf5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--page);
+      color: var(--text);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, a { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      height: 72px;
+      border-bottom: 1px solid #1c202a;
+      background: rgba(11, 13, 18, .94);
+    }
+
+    .nav-wrap {
+      width: min(1120px, calc(100% - 40px));
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 30px;
+      font-weight: 750;
+      letter-spacing: -.4px;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #5f83ff, #3858d7);
+      color: white;
+      font-size: 25px;
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 30px; }
+    .nav-links a { color: var(--muted); font-size: 17px; transition: color .2s; }
+    .nav-links a:hover, .nav-links a.current { color: var(--text); }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #dce0ea;
+      font-size: 20px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #394255;
+      border-radius: 50%;
+      background: #222a3b;
+      color: #c5d0ff;
+      font-weight: 700;
+    }
+
+    main { width: min(920px, calc(100% - 40px)); margin: 0 auto; padding: 48px 0 72px; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      min-height: 156px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 30px 36px;
+      border: 1px solid #283349;
+      border-radius: 16px;
+      background:
+        radial-gradient(ellipse at 82% 10%, rgba(71, 107, 246, .22), transparent 38%),
+        linear-gradient(110deg, #151a25, #10141d 72%);
+    }
+
+    .hero-copy { position: relative; z-index: 1; }
+    .eyebrow {
+      margin: 0 0 9px;
+      color: #9da9c5;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+    }
+
+    .hero h1 { margin: 0; font-size: clamp(24px, 4vw, 30px); line-height: 1.2; letter-spacing: -1px; }
+    .hero h1 span { color: var(--green); }
+    .hero-note { margin: 10px 0 0; color: #a0a7b6; font-size: 17px; }
+    .hero-art { flex: 0 0 auto; padding-right: 20px; color: #7993ff; font-size: 62px; opacity: .8; }
+    .spark { animation: float 3.2s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-9px) rotate(5deg); } }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 38px 0 18px;
+    }
+
+    .section-heading h2 { margin: 0; font-size: 27px; letter-spacing: -.45px; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 17px; }
+
+    .tabs {
+      display: flex;
+      width: fit-content;
+      gap: 5px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #10131a;
+    }
+
+    .tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #a0a6b4;
+      cursor: pointer;
+      font-size: 17px;
+      font-weight: 600;
+      transition: background .2s, color .2s;
+    }
+
+    .tab:hover { color: white; }
+    .tab[aria-selected="true"] { background: var(--blue); color: #fff; }
+    .count {
+      min-width: 20px;
+      padding: 1px 6px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.13);
+      color: inherit;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .tournament-list { display: grid; gap: 14px; }
+    .tournament-card {
+      display: grid;
+      grid-template-columns: 152px minmax(0, 1fr);
+      min-height: 194px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      transition: background .2s, border-color .2s, transform .2s;
+    }
+
+    .tournament-card:hover { background: #1b1f29; border-color: #363d4d; transform: translateY(-1px); }
+    .tournament-image {
+      position: relative;
+      display: grid;
+      min-height: 194px;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(143, 166, 255, .18), transparent 42%),
+        linear-gradient(145deg, #202b49, #171a29 75%);
+    }
+
+    .tournament-image::after {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(255,255,255,.04);
+      content: "";
+      pointer-events: none;
+    }
+
+    .tournament-image .art {
+      font-size: 54px;
+      filter: drop-shadow(0 8px 18px rgba(0,0,0,.35));
+      transition: transform .25s;
+    }
+
+    .tournament-card:hover .art { transform: scale(1.08) rotate(-4deg); }
+    .image-label {
+      position: absolute;
+      bottom: 11px;
+      left: 12px;
+      color: #d0d6e5;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .card-content { padding: 17px 19px 16px; }
+    .card-top { display: flex; align-items: start; justify-content: space-between; gap: 14px; }
+    .tournament-name { margin: 0; color: var(--green); font-size: 24px; font-weight: 700; letter-spacing: -.2px; }
+    .date-line { margin: 5px 0 0; color: #e2e5ed; font-size: 14px; }
+    .deadline { flex: 0 0 auto; color: #f3c674; font-size: 14px; font-weight: 600; text-align: right; }
+    .deadline span { display: block; margin-top: 2px; color: #b2b7c3; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+    .card-bottom {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 15px;
+      margin-top: 17px;
+      padding-top: 13px;
+      border-top: 1px solid #272c37;
+    }
+
+    .prizes { display: flex; flex-wrap: wrap; gap: 18px; }
+    .prize { color: #e6e9f1; font-size: 14px; white-space: nowrap; }
+    .prize strong { color: #eac765; font-weight: 700; }
+    .prize small { display: block; margin-bottom: 3px; color: var(--muted); font-size: 13px; }
+
+    .enroll-button {
+      flex: 0 0 auto;
+      min-width: 94px;
+      min-height: 36px;
+      padding: 0 15px;
+      border: 0;
+      border-radius: 7px;
+      background: #28a968;
+      color: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      transition: background .2s, transform .2s;
+    }
+
+    .enroll-button:hover:not(:disabled) { background: #35c47b; transform: translateY(-1px); }
+    .enroll-button:disabled { background: #333945; color: #a8adba; cursor: default; }
+    .empty-state {
+      padding: 42px 20px;
+      border: 1px dashed #303645;
+      border-radius: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .empty-state strong { display: block; margin-bottom: 5px; color: #dfe3ec; font-size: 15px; }
+    .empty-icon { margin-bottom: 9px; font-size: 27px; }
+
+    .footer-note { margin-top: 21px; color: #757c8b; font-size: 12px; text-align: center; }
+
+    @media (max-width: 640px) {
+      .topbar { height: 64px; }
+      .nav-wrap, main { width: min(100% - 28px, 920px); }
+      .nav-links { gap: 15px; }
+      .nav-links a { font-size: 12px; }
+      .profile-name { display: none; }
+      main { padding-top: 27px; }
+      .hero { min-height: 142px; padding: 24px 20px; }
+      .hero-art { padding-right: 0; font-size: 45px; }
+      .section-heading { align-items: start; flex-direction: column; margin-top: 29px; }
+      .tabs { width: 100%; }
+      .tab { flex: 1; justify-content: center; padding: 0 8px; font-size: 11px; }
+      .tournament-card { grid-template-columns: 105px minmax(0, 1fr); }
+      .tournament-image { min-height: 100%; }
+      .tournament-image .art { font-size: 40px; }
+      .image-label { left: 8px; bottom: 8px; font-size: 8px; }
+      .card-content { padding: 13px 12px; }
+      .card-top { flex-direction: column; gap: 7px; }
+      .deadline { text-align: left; }
+      .deadline span { display: inline; margin-left: 4px; }
+      .card-bottom { align-items: start; flex-direction: column; gap: 12px; margin-top: 12px; padding-top: 10px; }
+      .prizes { gap: 10px; }
+      .enroll-button { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav-wrap" aria-label="Main navigation">
+      <a class="brand" href="#" aria-label="Arena home">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span>arena<span style="color:#7d91ff">.</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="#">Dashboard</a>
+        <a href="#" class="current" aria-current="page">Tournaments</a>
+        <a href="#">Leaderboard</a>
+      </div>
+      <div class="profile">
+        <span class="avatar" aria-hidden="true">JD</span>
+        <span class="profile-name">Jordan Davis</span>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="Tournament spotlight">
+      <div class="hero-copy">
+        <p class="eyebrow">Your next challenge starts here</p>
+        <h1 id="spotlight">Battle of <span>Brains</span></h1>
+        <p class="hero-note">Think sharp. Play smart. Take the top spot.</p>
+      </div>
+      <div class="hero-art spark" aria-hidden="true">✦</div>
+    </section>
+
+    <section aria-labelledby="tournaments-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="tournaments-title">Tournaments</h2>
+          <!-- <p>Find your next competition and earn rewards.</p> -->
+        </div>
+        <div class="tabs" role="tablist" aria-label="Tournament categories">
+          <button class="tab" id="tab-upcoming" type="button" role="tab" aria-selected="true" aria-controls="tournament-panel" tabindex="0" data-tab="upcoming">Upcoming <span class="count" id="count-upcoming">0</span></button>
+          <button class="tab" id="tab-mine" type="button" role="tab" aria-selected="false" aria-controls="tournament-panel" tabindex="-1" data-tab="mine">My tournaments <span class="count" id="count-mine">0</span></button>
+          <button class="tab" id="tab-missed" type="button" role="tab" aria-selected="false" aria-controls="tournament-panel" tabindex="-1" data-tab="missed">Missed <span class="count" id="count-missed">0</span></button>
+        </div>
+      </div>
+
+      <div id="tournament-panel" class="tournament-list" role="tabpanel" aria-labelledby="tab-upcoming" tabindex="0"></div>
+      <!-- <p class="footer-note">New challenges are added regularly. Check back and keep competing.</p> -->
+    </section>
+  </main>
+
+  <script>
+    const daysFromNow = (days) => {
+      const date = new Date();
+      date.setDate(date.getDate() + days);
+      date.setHours(18, 0, 0, 0);
+      return date.toISOString();
+    };
+
+    // Keep sample content separate from the page rendering and interaction logic.
+    const tournamentData = {
+      upcoming: [
+        { id: "logic-league", name: "Logic League: The Grand Final", category: "Logic", icon: "🧠", startsAt: daysFromNow(9), enrollmentEndsAt: daysFromNow(4), prizes: [1200, 700, 350] },
+        { id: "code-clash", name: "Code Clash: Spring Sprint", category: "Coding", icon: "⌘", startsAt: daysFromNow(14), enrollmentEndsAt: daysFromNow(8), prizes: [1800, 900, 450] },
+        { id: "quiz-arena", name: "Quiz Arena: All-Rounder Cup", category: "Quiz", icon: "⚡", startsAt: daysFromNow(21), enrollmentEndsAt: daysFromNow(15), prizes: [900, 500, 250] }
+      ],
+      mine: [
+        { id: "weekly-wits", name: "Weekly Wits Challenge", category: "Quiz", icon: "✦", startsAt: daysFromNow(6), enrollmentEndsAt: daysFromNow(2), prizes: [600, 300, 150] }
+      ],
+      missed: [
+        { id: "puzzle-rush", name: "Puzzle Rush: Quick Thinkers", category: "Logic", icon: "◈", startsAt: daysFromNow(-5), enrollmentEndsAt: daysFromNow(-9), prizes: [800, 400, 200] },
+        { id: "debug-duel", name: "Debug Duel: Winter Edition", category: "Coding", icon: "</>", startsAt: daysFromNow(-12), enrollmentEndsAt: daysFromNow(-16), prizes: [1000, 600, 300] }
+      ]
+    };
+
+    const enrolledIds = new Set(tournamentData.mine.map((tournament) => tournament.id));
+    const panel = document.getElementById("tournament-panel");
+    const tabButtons = [...document.querySelectorAll(".tab")];
+    let activeTab = "upcoming";
+
+    const formatDate = (dateString) => new Date(dateString).toLocaleDateString(undefined, {
+      month: "short", day: "numeric", year: "numeric"
+    });
+
+    const countdownText = (dateString) => {
+      const remaining = new Date(dateString).getTime() - Date.now();
+      if (remaining <= 0) return "Enrollment closed";
+      const days = Math.floor(remaining / 86400000);
+      const hours = Math.floor((remaining % 86400000) / 3600000);
+      const minutes = Math.floor((remaining % 3600000) / 60000);
+      return `${days}d ${hours}h ${minutes}m left`;
+    };
+
+    const renderCard = (tournament) => {
+      const enrolled = enrolledIds.has(tournament.id);
+      const enrollmentClosed = new Date(tournament.enrollmentEndsAt).getTime() <= Date.now();
+      const buttonText = enrolled ? "Enrolled" : enrollmentClosed ? "Closed" : "Enroll";
+      return `
+        <article class="tournament-card">
+          <div class="tournament-image" aria-label="${tournament.category} tournament artwork">
+            <span class="art" aria-hidden="true">${tournament.icon}</span>
+            <span class="image-label">${tournament.category}</span>
+          </div>
+          <div class="card-content">
+            <div class="card-top">
+              <div>
+                <h3 class="tournament-name">${tournament.name}</h3>
+                <p class="date-line">Starts ${formatDate(tournament.startsAt)}</p>
+              </div>
+              <div class="deadline">Enrollment ends ${formatDate(tournament.enrollmentEndsAt)}
+                <span data-countdown="${tournament.enrollmentEndsAt}">${countdownText(tournament.enrollmentEndsAt)}</span>
+              </div>
+            </div>
+            <div class="card-bottom">
+              <div class="prizes" aria-label="Prizes in coins">
+                <span class="prize"><small>1st prize</small><strong>${tournament.prizes[0].toLocaleString()} 🪙</strong></span>
+                <span class="prize"><small>2nd prize</small><strong>${tournament.prizes[1].toLocaleString()} 🪙</strong></span>
+                <span class="prize"><small>3rd prize</small><strong>${tournament.prizes[2].toLocaleString()} 🪙</strong></span>
+              </div>
+              ${activeTab === "upcoming" ? `<button class="enroll-button" type="button" data-enroll="${tournament.id}" ${enrolled || enrollmentClosed ? "disabled" : ""}>${buttonText}</button>` : ""}
+            </div>
+          </div>
+        </article>`;
+    };
+
+    const render = () => {
+      const items = tournamentData[activeTab];
+      panel.setAttribute("aria-labelledby", `tab-${activeTab}`);
+      if (items.length === 0) {
+        const messages = {
+          upcoming: ["All caught up", "There are no upcoming tournaments right now. Check back soon."],
+          mine: ["No tournaments joined yet", "Enroll in an upcoming tournament and it will show up here."],
+          missed: ["No missed tournaments", "Nice work — you haven't missed a challenge."]
+        };
+        panel.innerHTML = `<div class="empty-state"><div class="empty-icon" aria-hidden="true">✦</div><strong>${messages[activeTab][0]}</strong>${messages[activeTab][1]}</div>`;
+      } else {
+        panel.innerHTML = items.map(renderCard).join("");
+      }
+
+      document.getElementById("count-upcoming").textContent = tournamentData.upcoming.length;
+      document.getElementById("count-mine").textContent = tournamentData.mine.length;
+      document.getElementById("count-missed").textContent = tournamentData.missed.length;
+    };
+
+    const selectTab = (tabName, focusButton) => {
+      activeTab = tabName;
+      tabButtons.forEach((button) => {
+        const selected = button.dataset.tab === tabName;
+        button.setAttribute("aria-selected", String(selected));
+        button.tabIndex = selected ? 0 : -1;
+        if (selected && focusButton) button.focus();
+      });
+      render();
+    };
+
+    document.querySelector(".tabs").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-tab]");
+      if (button) selectTab(button.dataset.tab, false);
+    });
+
+    document.querySelector(".tabs").addEventListener("keydown", (event) => {
+      const currentIndex = tabButtons.findIndex((button) => button.dataset.tab === activeTab);
+      let nextIndex = currentIndex;
+      if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabButtons.length;
+      else if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabButtons.length) % tabButtons.length;
+      else if (event.key === "Home") nextIndex = 0;
+      else if (event.key === "End") nextIndex = tabButtons.length - 1;
+      else return;
+      event.preventDefault();
+      selectTab(tabButtons[nextIndex].dataset.tab, true);
+    });
+
+    panel.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-enroll]");
+      if (!button) return;
+      const tournament = tournamentData.upcoming.find((item) => item.id === button.dataset.enroll);
+      if (!tournament || new Date(tournament.enrollmentEndsAt).getTime() <= Date.now()) return;
+      enrolledIds.add(tournament.id);
+      tournamentData.mine.unshift(tournament);
+      render();
+    });
+
+    const spotlightLines = [
+      'Battle of <span>Brains</span>',
+      'Code. <span>Compete.</span> Conquer.',
+      'Test your <span>limits.</span>'
+    ];
+    let spotlightIndex = 0;
+    window.setInterval(() => {
+      spotlightIndex = (spotlightIndex + 1) % spotlightLines.length;
+      document.getElementById("spotlight").innerHTML = spotlightLines[spotlightIndex];
+    }, 3200);
+
+    window.setInterval(() => {
+      document.querySelectorAll("[data-countdown]").forEach((element) => {
+        element.textContent = countdownText(element.dataset.countdown);
+      });
+    }, 60000);
+
+    render();
+  </script>
+</body>
+</html>
