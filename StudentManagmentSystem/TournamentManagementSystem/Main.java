@@ -19,7 +19,6 @@ public final class Main {
                 Collections.singleton("2026"),
                 Collections.singleton("Computer Science"),
                 Collections.singleton("Beginner"));
-
         service.addStudent(student);
         service.addTournament(tournament);
 
